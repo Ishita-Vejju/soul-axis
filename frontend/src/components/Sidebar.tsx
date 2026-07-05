@@ -23,13 +23,15 @@ export default function Sidebar() {
         border-r border-border z-50 transition-all duration-300
         flex flex-col ${expanded ? 'w-56' : 'w-16'}`}
     >
-      {/* Logo */}
-      <div className="p-4 border-b border-border h-16 
-                      flex items-center gap-3 overflow-hidden">
-        <span className="text-purple text-xl flex-shrink-0">⬡</span>
+      {/* Logo Container */}
+      <div className="p-4 border-b border-border h-16 flex items-center gap-3 overflow-hidden">
+        <img 
+          src="/logo.png.png" // Absolute path from public folder
+          alt="Icon" 
+          className="h-8 w-auto object-contain flex-shrink-0"
+        />
         {expanded && (
-          <span className="font-display font-bold text-white 
-                           text-sm whitespace-nowrap">
+          <span className="font-display font-bold text-white text-sm whitespace-nowrap">
             Soul Axis
           </span>
         )}

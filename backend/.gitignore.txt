@@ -1,5 +1,25 @@
+# Python
+venv/
 __pycache__/
 *.pyc
+*.pyo
 *.db
-venv/
+*.sqlite3
+
+# Environment — NEVER commit these
 .env
+.env.local
+.env.production
+
+# Node / Frontend
+node_modules/
+dist/
+.DS_Store
+
+# Vite
+frontend/.env.local
+frontend/dist/
+
+# IDE
+.vscode/
+.idea/
