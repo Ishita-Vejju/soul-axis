@@ -197,6 +197,57 @@ export default function Analytics() {
     )
   }
 
+  const calculateReflectiveCorrelation = () => {
+    if (journals.length === 0 || analyticsMap.size === 0) {
+      return "Not enough journal entries or routine logs to compile behavioral correlation yet."
+    }
+
+    const completedCountsByDate = new Map<string, number>()
+
+    analyticsMap.forEach((anal) => {
+      if (anal && anal.logs) {
+        anal.logs.forEach((log: any) => {
+          if (log.completed) {
+            const count = completedCountsByDate.get(log.date) || 0
+            completedCountsByDate.set(log.date, count + 1)
+          }
+        })
+      }
+    })
+
+    const highRoutineMoods: number[] = []
+    const lowRoutineMoods: number[] = []
+
+    journals.forEach((j: any) => {
+      if (j.mood_score !== null && j.mood_score !== undefined) {
+        const completedCount = completedCountsByDate.get(j.date) || 0
+        if (completedCount >= 3) {
+          highRoutineMoods.push(j.mood_score)
+        } else {
+          lowRoutineMoods.push(j.mood_score)
+        }
+      }
+    })
+
+    if (highRoutineMoods.length === 0 || lowRoutineMoods.length === 0) {
+      return "Complete more routines and log daily moods in your journal to calculate emotional correlation."
+    }
+
+    const avgMoodHigh = highRoutineMoods.reduce((a, b) => a + b, 0) / highRoutineMoods.length
+    const avgMoodLow = lowRoutineMoods.reduce((a, b) => a + b, 0) / lowRoutineMoods.length
+
+    const diff = avgMoodHigh - avgMoodLow
+    const diffFormatted = Math.abs(diff).toFixed(1)
+
+    if (diff > 0) {
+      return `On days you complete 3 or more routines, your mood averages ${diffFormatted} points higher (${avgMoodHigh.toFixed(1)}/10 vs ${avgMoodLow.toFixed(1)}/10), showing a positive behavior correlation.`
+    } else if (diff < 0) {
+      return `On days you complete 3 or more routines, your mood averages ${diffFormatted} points lower (${avgMoodHigh.toFixed(1)}/10 vs ${avgMoodLow.toFixed(1)}/10). Take time to reflect on your daily pacing.`
+    } else {
+      return `Your average mood is consistent at ${avgMoodHigh.toFixed(1)}/10 regardless of routine completion count, showing a stable emotional baseline.`
+    }
+  }
+
   return (
     <Layout>
       <div className="max-w-5xl space-y-8 pb-12 font-body selection:bg-purple/20">
@@ -403,7 +454,7 @@ export default function Analytics() {
                       <div className="p-4 bg-void/50 border border-border rounded-2xl space-y-1">
                         <p className="text-xs font-semibold text-amber font-mono uppercase tracking-wider">Reflective Correlation</p>
                         <p className="text-sm text-mist">
-                          Journal entries indicate your emotional mood improves on days you satisfy 3 or more routines, showing a positive behavior correlation.
+                          {calculateReflectiveCorrelation()}
                         </p>
                       </div>
                     </div>

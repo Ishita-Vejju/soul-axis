@@ -497,6 +497,33 @@ export default function Journal() {
     window.removeEventListener('mouseup', onDragEnd)
   }
 
+  const startTouchDrag = (side: 'left' | 'right', id: string) => (e: React.TouchEvent) => {
+    e.stopPropagation()
+    if (isLocked) return
+    setSelected({ side, id })
+    dragRef.current = { side, id }
+    window.addEventListener('touchmove', onTouchDragMove, { passive: false })
+    window.addEventListener('touchend', onTouchDragEnd)
+  }
+
+  const onTouchDragMove = (e: TouchEvent) => {
+    const drag = dragRef.current
+    if (!drag) return
+    const ref = drag.side === 'left' ? leftPageRef : rightPageRef
+    if (!ref.current) return
+    const rect = ref.current.getBoundingClientRect()
+    const touch = e.touches[0]
+    const x = Math.min(Math.max(((touch.clientX - rect.left) / rect.width) * 100, 4), 96)
+    const y = Math.min(Math.max(((touch.clientY - rect.top) / rect.height) * 100, 4), 96)
+    listSetter(drag.side)(prev => prev.map(s => (s.id === drag.id ? { ...s, x, y } : s)))
+  }
+
+  const onTouchDragEnd = () => {
+    dragRef.current = null
+    window.removeEventListener('touchmove', onTouchDragMove)
+    window.removeEventListener('touchend', onTouchDragEnd)
+  }
+
   const resizeSelected = (size: number) => {
     if (!selected) return
     listSetter(selected.side)(prev => prev.map(s => (s.id === selected.id ? { ...s, size } : s)))
@@ -635,6 +662,7 @@ export default function Journal() {
         >
           <div
             onMouseDown={startDrag(side, s.id)}
+            onTouchStart={startTouchDrag(side, s.id)}
             onClick={e => {
               e.stopPropagation()
               setSelected({ side, id: s.id })
@@ -780,12 +808,13 @@ export default function Journal() {
                 </div>
 
                 <div
-                  className="rounded-[2.5rem] p-4 sm:p-6 shadow-2xl relative"
+                  className="rounded-[1.5rem] md:rounded-[2.5rem] p-2.5 sm:p-6 shadow-2xl relative opened-book-bg"
                   style={{
-                    backgroundImage: `linear-gradient(to right, ${bookColor} 0%, ${bookColor}25 49%, #131815 50%, ${bookColor}25 51%, ${bookColor} 100%)`
-                  }}
+                    '--book-color': bookColor,
+                    '--book-color-25': `${bookColor}25`,
+                  } as React.CSSProperties}
                 >
-                  <div className="absolute left-1/2 top-4 bottom-4 w-10 -ml-5 bg-gradient-to-r from-transparent via-black/30 to-transparent pointer-events-none z-20" />
+                  <div className="absolute left-1/2 top-4 bottom-4 w-10 -ml-5 bg-gradient-to-r from-transparent via-black/30 to-transparent pointer-events-none z-20 hidden md:block" />
 
                   <div ref={spreadRef} className="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10 items-stretch">
                     
@@ -797,7 +826,7 @@ export default function Journal() {
                       onDragOver={e => e.preventDefault()} 
                       onDrop={handleDrop('left')} 
                       style={{ ...leftPageSurfaceStyle, lineHeight: lineHeightFor(pageStyle) }} 
-                      className={`relative h-[600px] rounded-2xl p-6 shadow-lg overflow-hidden select-none ${ pageStyle === 'bordered' ? 'border-[3px] border-double border-purple/35' : '' } ${activeStamp ? 'cursor-crosshair' : 'cursor-default'}`}
+                      className={`relative h-[450px] md:h-[600px] rounded-2xl p-6 shadow-lg overflow-hidden select-none ${ pageStyle === 'bordered' ? 'border-[3px] border-double border-purple/35' : '' } ${activeStamp ? 'cursor-crosshair' : 'cursor-default'}`}
                     >
                       {activeStamp && (
                         <div className="absolute inset-0 z-30 bg-purple/5 cursor-crosshair" />
@@ -822,7 +851,7 @@ export default function Journal() {
                       onWheel={handlePageWheel}
                       onDragOver={e => e.preventDefault()}
                       onDrop={handleDrop('right')}
-                      className="relative h-[600px]"
+                      className="relative h-[450px] md:h-[600px]"
                       style={{ perspective: '1600px' }}
                     >
                       <input ref={fileInputRef} type="file" accept="image/*" onChange={handlePhotoPicked} className="hidden" />
@@ -847,7 +876,7 @@ export default function Journal() {
                           )}
 
                           {/* Toolbar */}
-                          <div className="no-export absolute top-3 right-3 z-40 flex items-center gap-1.5">
+                          <div className="no-export flex md:absolute md:top-3 md:right-3 z-40 items-center gap-1.5 flex-wrap justify-end pb-2 md:pb-0 border-b border-black/5 md:border-0">
                             <button
                               title={showCustomize ? 'Close customization' : 'Customize book'}
                               onClick={e => {
@@ -920,10 +949,10 @@ export default function Journal() {
                           {/* Customize Menu */}
                           {showCustomize && (
                             <div 
-                              className="no-export absolute top-14 right-3 z-50"
+                              className="no-export absolute top-24 md:top-14 right-3 z-50 w-[calc(100%-24px)] max-w-xs"
                               onClick={(e) => e.stopPropagation()}
                             >
-                              <div className="w-72 bg-white text-black/80 rounded-2xl shadow-2xl border border-black/10 p-4 space-y-4 max-h-[70vh] overflow-y-auto">
+                              <div className="w-full bg-white text-black/80 rounded-2xl shadow-2xl border border-black/10 p-4 space-y-4 max-h-[70vh] overflow-y-auto">
                                <div className="flex justify-between items-center border-b pb-1">
                                   <span className="text-xs font-mono font-bold uppercase tracking-wide text-black/50">Page Styles</span>
                                   <button onClick={() => setShowCustomize(false)} className="w-6 h-6 flex items-center justify-center rounded-full bg-black/5 hover:bg-black/10 text-black/60 text-xs font-bold cursor-pointer">✕</button>

@@ -599,18 +599,40 @@ def public_stats(db: Session = Depends(get_db)):
     stat.value += 1
     db.commit()
 
-    active_users      = db.query(User).count()
-    habits_tracked    = db.query(Habit).count()
-    insights_generated = (
-        db.query(HabitLog).filter(HabitLog.completed == True).count()
-        + db.query(Journal).count()
-    )
-    # Don't show counts below 20 — looks better on a new site
+    # Active Users: Count unique users active in the last 30 days (logged a habit, created a journal, or registered)
+    thirty_days_ago = datetime.utcnow() - timedelta(days=30)
+    thirty_days_ago_str = (date.today() - timedelta(days=30)).strftime("%Y-%m-%d")
+
+    # Get user IDs active via registration
+    active_by_registration = db.query(User.id).filter(User.created_at >= thirty_days_ago).all()
+    # Get user IDs active via habit logging
+    active_by_logs = db.query(Habit.user_id).join(HabitLog).filter(HabitLog.date >= thirty_days_ago_str).distinct().all()
+    # Get user IDs active via journal entries
+    active_by_journals = db.query(Journal.user_id).filter(Journal.date >= thirty_days_ago_str).distinct().all()
+
+    active_user_ids = set()
+    for (uid,) in active_by_registration:
+        active_user_ids.add(uid)
+    for (uid,) in active_by_logs:
+        active_user_ids.add(uid)
+    for (uid,) in active_by_journals:
+        active_user_ids.add(uid)
+
+    total_users_count = db.query(User).count()
+    active_users = max(len(active_user_ids), min(total_users_count, 1))
+
+    habits_tracked = db.query(Habit).count()
+    
+    # Insights generated can be calculated as the sum of all habits (each has individual drill-down insights)
+    # plus all journals (each provides daily alignment and mood correlations)
+    # plus total active users (each user has overall alignment coefficient insights)
+    insights_generated = db.query(Journal).count() + habits_tracked + active_users
+
     return {
-        "active_users":       active_users      if active_users      >= 20 else None,
-        "habits_tracked":     habits_tracked    if habits_tracked    >= 20 else None,
-        "page_views":         stat.value        if stat.value        >= 20 else None,
-        "insights_generated": insights_generated if insights_generated >= 20 else None,
+        "active_users":       active_users,
+        "habits_tracked":     habits_tracked,
+        "page_views":         stat.value,
+        "insights_generated": insights_generated,
     }
 
 # ── To-dos ────────────────────────────────────────────────────────────

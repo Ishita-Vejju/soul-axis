@@ -67,17 +67,17 @@ export default function Login() {
 
       {/* Navigation Header */}
       <header className="max-w-6xl mx-auto px-6 pt-2 pb-0 flex justify-between items-end relative z-20">
-        <div className="flex items-center -ml-8 -mb-4"> 
+        <div className="flex items-center -ml-4 sm:-ml-8 -mb-2 sm:-mb-4"> 
           {/* -ml-8 pulls the emblem flush left; -mb-4 tucks the bottom canvas away */}
           <img 
             src="/Main logo1.png" 
             alt="Soul Axis Logo" 
-            className="h-36 w-auto object-contain" 
+            className="h-20 sm:h-36 w-auto object-contain" 
           />
         </div>
         <button
           onClick={scrollToAuth}
-          className="border border-border hover:border-purple/80 hover:bg-purple/5 text-white text-xs font-semibold uppercase tracking-wider font-mono px-5 py-2.5 rounded-xl transition-all duration-300 shadow-sm mb-6"
+          className="border border-border hover:border-purple/80 hover:bg-purple/5 text-white text-xs font-semibold uppercase tracking-wider font-mono px-5 py-2.5 rounded-xl transition-all duration-300 shadow-sm mb-4 sm:mb-6"
         >
           Sign In
         </button>

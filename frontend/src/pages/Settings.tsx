@@ -164,7 +164,7 @@ export default function Settings() {
                       exit={{ opacity: 0, height: 0 }}
                       className="bg-void/50 border border-border rounded-2xl p-4 overflow-hidden"
                     >
-                      <div className="grid grid-cols-6 gap-2">
+                      <div className="grid grid-cols-5 sm:grid-cols-6 md:grid-cols-8 gap-2">
                         {AVATARS.map(emoji => (
                           <button
                             key={emoji}

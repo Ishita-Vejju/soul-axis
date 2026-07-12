@@ -276,7 +276,7 @@ const handleMathAnswer = (option: number, idx: number) => {
             </div>
           </div>
           {data && (
-            <div className="flex gap-4 border-l border-border/80 pl-0 sm:pl-6">
+            <div className="flex gap-4 border-l-0 sm:border-l border-border/80 pl-0 sm:pl-6">
               <div className="text-left">
                 <p className="text-[10px] text-fog uppercase tracking-wider font-semibold">Today's Alignment</p>
                 <p className="font-mono text-lg font-bold text-purple">{data.completed_today} / {data.total_habits}</p>
@@ -297,7 +297,7 @@ const handleMathAnswer = (option: number, idx: number) => {
             
             {/* Stat Cards Row */}
             {data && (
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {[
                   { label: 'Completion Today', value: `${data.completed_today}/${data.total_habits}`, color: '#7C3AED', desc: 'goals hit' },
                   { label: 'Week Rate', value: `${data.week_completion_rate}%`, color: '#F59E0B', desc: 'weekly average' },
@@ -331,7 +331,7 @@ const handleMathAnswer = (option: number, idx: number) => {
               </div>
               <p className="text-xs text-fog">Log your general state of mind to build correlations in your Analytics:</p>
 
-              <div className="grid grid-cols-6 gap-2">
+              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                 {[
                   { emoji: '☀️', label: 'Radiating' },
                   { emoji: '🧘', label: 'Calm' },

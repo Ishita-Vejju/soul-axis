@@ -533,7 +533,7 @@ function HabitCard({ habit, onLog, onDelete }: { habit: any, onLog: any, onDelet
       {/* Delete Option */}
       <button
         onClick={() => onDelete(habit.id)}
-        className="text-fog hover:text-red-400 transition-colors text-xs opacity-0 group-hover:opacity-100 cursor-pointer bg-transparent border-0"
+        className="text-fog hover:text-red-400 transition-colors text-xs md:opacity-0 group-hover:opacity-100 opacity-100 cursor-pointer bg-transparent border-0"
       >
         ✕
       </button>
@@ -557,7 +557,7 @@ function TodoItem({ todo, onToggle, onDelete }: { todo: any, onToggle: any, onDe
       </span>
       <button
         onClick={() => onDelete(todo.id)}
-        className="text-fog hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity text-[10px] cursor-pointer bg-transparent border-0"
+        className="text-fog hover:text-red-400 md:opacity-0 group-hover:opacity-100 opacity-100 transition-opacity text-[10px] cursor-pointer bg-transparent border-0"
       >
         ✕
       </button>

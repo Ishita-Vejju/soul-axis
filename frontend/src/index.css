@@ -37,15 +37,88 @@ body {
   box-shadow: 0 8px 32px rgba(124,58,237,0.15);
 }
 
+/* Opened Book Background with responsive center spine */
+.opened-book-bg {
+  background-color: var(--book-color);
+  background-image: none;
+}
+@media (min-width: 768px) {
+  .opened-book-bg {
+    background-image: linear-gradient(
+      to right,
+      var(--book-color) 0%,
+      var(--book-color-25) 49%,
+      #131815 50%,
+      var(--book-color-25) 51%,
+      var(--book-color) 100%
+    );
+  }
+}
+
 /* ── Brain game ── */
-.game-card{width:80px;height:80px;border-radius:14px;cursor:pointer;transition:transform .4s;transform-style:preserve-3d;position:relative}
+.game-card {
+  width: 100%;
+  max-width: 80px;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform .4s;
+  transform-style: preserve-3d;
+  position: relative;
+  margin: 0 auto;
+}
 .game-card.flipped{transform:rotateY(180deg)}
 .game-card.matched{opacity:.5;pointer-events:none}
-.card-face{position:absolute;inset:0;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:30px;backface-visibility:hidden}
+.card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  backface-visibility: hidden;
+}
+@media (min-width: 640px) {
+  .card-face {
+    font-size: 30px;
+  }
+}
 .card-front{background:#1E1E2E;border:1px solid #2a2a3e}
 .card-back{background:linear-gradient(135deg,#7C3AED22,#131318);border:1px solid #7C3AED44;transform:rotateY(180deg)}
-.math-display{font-family:'JetBrains Mono',monospace;font-size:48px;font-weight:700;color:#fff;text-align:center}
-.math-option{padding:16px 32px;border-radius:14px;font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:600;cursor:pointer;border:2px solid #1E1E2E;background:#131318;color:#E2E8F0;transition:all .2s;min-width:120px}
+.math-display {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 32px;
+  font-weight: 700;
+  color: #fff;
+  text-align: center;
+}
+@media (min-width: 640px) {
+  .math-display {
+    font-size: 48px;
+  }
+}
+.math-option {
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 2px solid #1E1E2E;
+  background: #131318;
+  color: #E2E8F0;
+  transition: all .2s;
+  min-width: 100px;
+  text-align: center;
+}
+@media (min-width: 640px) {
+  .math-option {
+    padding: 16px 32px;
+    font-size: 22px;
+    min-width: 120px;
+  }
+}
 .math-option:hover{border-color:#7C3AED;background:#7C3AED11}
 .math-option.correct{border-color:#10B981;background:#10B98122;color:#10B981}
 .math-option.wrong{border-color:#F87171;background:#F8717122;color:#F87171}
